@@ -1,6 +1,6 @@
-"""Download a zip archive from the web and extract it.
+"""Download a CSV file from the web and extract it.
 
-Writes the zip file and the files it contains to a folder of raw data.
+Writes the CSV file to a folder of raw data.
 """
 
 from pathlib import Path

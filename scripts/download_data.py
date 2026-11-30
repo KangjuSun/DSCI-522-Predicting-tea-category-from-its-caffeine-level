@@ -20,7 +20,33 @@ import requests
     help="Folder to save the raw data in (created if it doesn't exist).",
 )
 def main(url, write_to):
-    """Download the CSV at URL."""
+    """Download the CSV at URL to a specified path.
+
+    Parameters
+    ----------
+    url : str
+        URL of the CSV file to download.
+    write_to : str
+        Folder to save the file in, e.g. ``data/raw``. Created if it
+        does not exist. The file keeps the name from the end of the URL.
+
+    Returns
+    -------
+    None
+        The file is written to ``write_to``. If it already exists there,
+        nothing is downloaded.
+
+    Raises
+    ------
+    requests.HTTPError
+        If the server returns an error status (e.g. 404).
+
+    Examples
+    --------
+    From the command line:
+
+    $ python download_data.py --url https://chinatea.house/data/chinese-tea-dataset.csv --write_to data/raw
+    """
     write_to = Path(write_to)
 
     # create the folder if it doesn't exist (git does not track empty folders)

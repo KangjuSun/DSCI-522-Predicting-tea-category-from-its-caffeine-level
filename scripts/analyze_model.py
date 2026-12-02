@@ -198,7 +198,7 @@ class ModelResult:
 @click.option("--seed", default=42, help="Random state for reproducibility.")
 @click.option("--load-train", default="../data/processed/tea_train.csv", help="Path to the input CSV file.")
 @click.option("--load-test", default="../data/processed/tea_test.csv", help="Path to the test CSV file.")
-@click.option("--output", default="../data/results/", help="Directory to the output files.")
+@click.option("--output", default="../results/", help="Directory to the output files.")
 def analyze(cv, scoring, seed, load_train, load_test, output):
     """Train and compare tea-category models, then save their scores.
 
@@ -239,7 +239,7 @@ def analyze(cv, scoring, seed, load_train, load_test, output):
 
     # Convert the model results dictionary to a DataFrame and save it to a CSV file.
     table_path = Path(output)/"tables"
-    image_path = Path(output)/"images"
+    image_path = Path(output)/"figures"
     table_path.mkdir(parents=True, exist_ok=True)
     image_path.mkdir(parents=True, exist_ok=True)
 

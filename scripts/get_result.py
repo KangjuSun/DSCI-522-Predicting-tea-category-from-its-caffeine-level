@@ -129,7 +129,7 @@ def plot_caffeine_level_distribution(train_df):
 @click.option("--seed", default=42, help="Random state for reproducibility.")
 @click.option("--load-train", default="../data/processed/tea_train.csv", help="Path to the input CSV file.")
 @click.option("--load-test", default="../data/processed/tea_test.csv", help="Path to the test CSV file.")
-@click.option("--output", default="../data/results/", help="Directory to the output files.")
+@click.option("--output", default="../results", help="Directory to the output files.")
 def main(cv, scoring, seed, load_train, load_test, output):
     """Train the tea-category models and save comparison outputs.
 

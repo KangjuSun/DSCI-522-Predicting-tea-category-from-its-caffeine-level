@@ -1,0 +1,9 @@
+category,count,most_frequent_caffeine,most_frequent_body,mean_oxidation
+Black Tea,16,moderate,medium,0.95
+Dark Tea,7,moderate,full,0.821
+Green Tea,24,moderate,light,0.019
+Oolong Tea,27,moderate,medium,0.382
+Pu'er Tea,13,high,full,0.365
+Scented Tea,9,low,medium,0.292
+White Tea,9,low,medium,0.106
+Yellow Tea,3,moderate,light-medium,0.1

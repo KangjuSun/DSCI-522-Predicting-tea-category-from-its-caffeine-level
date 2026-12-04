@@ -166,22 +166,13 @@ We chose **accuracy** as our evaluation metric because this is a multi-class cla
 
 To establish a performance benchmark, we first fit a dummy classifier that always predicts the most frequent tea category in the training set.
 ```{python}
-from sklearn.dummy import DummyClassifier
-from sklearn.model_selection import cross_val_score
+#| label: dummy-score
+#| echo: false
 
-dummy = DummyClassifier(strategy="most_frequent")
-dummy.fit(X_train, y_train)
+import pandas as pd
 
-result["Dummy"] = {
-    "Train Score": dummy.score(X_train, y_train),
-    "CV Score": cross_val_score(dummy, X_train, y_train, cv=3, scoring="accuracy").mean()
-}
-print(f"Chosen {dummy.predict(X_test[:1])[0]}.")
-
-def print_score(model):
-    for name, value in result[model].items():
-        print(f"{name}: {value:.3}")
-print_score("Dummy")
+df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
+df.loc[["Dummy"]].drop(columns=["Test Score"])
 ```
 
 As expected, the baseline model has very low cross-validation accuracy due to severe underfitting, confirming the need for a more complex model.
@@ -193,34 +184,13 @@ As expected, the baseline model has very low cross-validation accuracy due to se
 Because our feature space has discrete ordinal levels and clear domain thresholds, a Decision Tree Classifier is a interpretable choice. To directly answer our research question, we first train a decision tree using **only** caffeine level while dropping all other features, tuning the tree depth by 3-fold cross-validation.
 
 ```{python}
-from sklearn.pipeline import make_pipeline
-from sklearn.compose import make_column_transformer
-from sklearn.preprocessing import OrdinalEncoder
-from sklearn.model_selection import GridSearchCV
-from sklearn.tree import DecisionTreeClassifier
+#| label: dummy-score
+#| echo: false
 
-caffeine_preprocessor = make_column_transformer(
-    (OrdinalEncoder(categories=[caffeine_level_order]), ["caffeine_level"],),
-    remainder="drop"
-)
+import pandas as pd
 
-tree = GridSearchCV(
-    make_pipeline(caffeine_preprocessor, DecisionTreeClassifier(random_state=42)),
-    param_grid={"decisiontreeclassifier__max_depth": list(range(1, 5))},
-    cv=3,
-    scoring="accuracy",
-    return_train_score=True,
-    n_jobs=-1,
-)
-tree.fit(X_train, y_train)
-
-result["Caffeine-Only Decision Tree"] = {
-    "Train Score": tree.cv_results_["mean_train_score"][tree.best_index_],
-    "CV Score": tree.best_score_
-}
-
-print("Best tree depth:", tree.best_params_['decisiontreeclassifier__max_depth'])
-print_score("Caffeine-Only Decision Tree")
+df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
+df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"])
 ```
 
 While using caffeine level improves validation accuracy over the dummy baseline, the overall predictive performance remains weak. Caffeine level alone is insufficient to reliably distinguish between tea categories.
@@ -230,82 +200,37 @@ While using caffeine level improves validation accuracy over the dummy baseline,
 ## Full Mode: Decision Tree (All Features)
 
 ```{python}
-full_preprocessor = make_column_transformer(
-    (
-        OrdinalEncoder(categories=[caffeine_level_order, body_order]),
-        ["caffeine_level", "body"],
-    ),
-    remainder="passthrough",
-)
+#| label: dummy-score
+#| echo: false
 
-full_tree = GridSearchCV(
-    make_pipeline(full_preprocessor, DecisionTreeClassifier(random_state=42)),
-    param_grid={"decisiontreeclassifier__max_depth": list(range(1, 10))},
-    cv=3,
-    scoring="accuracy",
-    return_train_score=True,
-    n_jobs=-1,
-)
-full_tree.fit(X_train, y_train)
+import pandas as pd
 
-result["Full Decision Tree"] = {
-    "Train Score": full_tree.cv_results_["mean_train_score"][full_tree.best_index_],
-    "CV Score": full_tree.best_score_
-}
-
-print("Best tree depth:", full_tree.best_params_['decisiontreeclassifier__max_depth'])
-print_score("Full Decision Tree")
+df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
+df.loc[["Full Decision Tree"]].drop(columns=["Test Score"])
 ```
 
-Comparing validation results across all three models shows a great jump in validation accuracy once body and oxidation level are included. Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate:
-
-```{python}
-test_score = full_tree.score(X_test, y_test)
-
-result["Full Decision Tree"]["Test Score"] = test_score
-print(f"Full Tree Test Score: {test_score:.3}")
-```
+Comparing validation results across all three models shows a great jump in validation accuracy once body and oxidation level are included. Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.
 
 # Results
 
 We compared three models to evaluate how well they predict tea category. Table 1 shows their mean cross-validation accuracy on the training data. The test accuracy is also reported for the selected full decision tree.
 
 **Table 1. Classification accuracy of the three models.**
-```{python}
-from IPython.display import display
 
-results_table = pd.DataFrame(result)
-num_cols = results_table.select_dtypes(include="number").columns
-results_table[num_cols] = results_table[num_cols].map(
-    lambda x: f"{x:.1%}" if pd.notna(x) else "N/A"
-)
-display(results_table)
+```{python}
+#| label: dummy-score
+#| echo: false
+
+import pandas as pd
+
+pd.read_csv("./results/tables/model_result.csv", index_col=0)
 ```
 
 ## Validation Accuracy Comparison
 
 Figure 2 compares the mean cross-validation accuracy of the three models.
 
-```{python}
-import altair as alt
-
-plot_data = pd.DataFrame({
-    "Model": ["Dummy classifier", "Caffeine-only decision tree", "Full decision tree"],
-    "Validation accuracy": [
-        result["Dummy"]["CV Score"],
-        result["Caffeine-Only Decision Tree"]["CV Score"],
-        result["Full Decision Tree"]["CV Score"]
-    ]
-})
-
-chart = alt.Chart(plot_data, width = 100, height = 50).mark_bar().encode(
-    y=alt.Y("Model:N", sort='x', title="Model"),
-    x=alt.X("Validation accuracy:Q", title="Validation accuracy",
-            axis=alt.Axis(format=".0%"))
-)
-
-chart
-```
+![validation_accuracy_chart](./results/figures/validation_accuracy_chart.png)
 
 **Figure 2.** Mean three-fold cross-validation accuracy of the three classification models on the training data.
 
@@ -315,35 +240,24 @@ In Figure 2, the caffeine only decision tree has a mean validation accuracy of 4
 
 **Table 2a. Confusion matrix for predicted tea types using only caffiene-level.**
 ```{python}
-import numpy as np
-from sklearn.metrics import confusion_matrix
+#| label: dummy-score
+#| echo: false
 
-predictions = tree.predict(X_test)
-labels = np.array([label.removesuffix(' Tea') for label in tree.classes_])
+import pandas as pd
 
-
-confus_matrix = pd.DataFrame(
-    confusion_matrix(y_test, predictions),
-    index=[f"Actual {label}" for label in labels],
-    columns=[f"{label}" for label in labels]
-)
-
-confus_matrix
+pd.read_csv("./results/tables/confusion_matrix.csv", index_col=0)
 ```
 
 Here we can see that the caffiene model always guess "Oolong", indicating a severe underfitting situation.
 
 **Table 2b. Confusion matrix for predicted tea types using caffiene-level, body, and oxidation-level.**
 ```{python}
-full_predictions = full_tree.predict(X_test)
+#| label: dummy-score
+#| echo: false
 
-full_confus_matrix = pd.DataFrame(
-    confusion_matrix(y_test, full_predictions),
-    index=[f"Actual {label}" for label in labels],
-    columns=[f"{label}" for label in labels]
-)
+import pandas as pd
 
-full_confus_matrix
+pd.read_csv("./results/tables/full_confusion_matrix.csv", index_col=0)
 ```
 
 The all features model show a better performance on tea category classification. However, with current limited features, the tea category Scented is hard to classify. We may introduce the primary flavor as a feature in further analysis.
@@ -352,19 +266,7 @@ The all features model show a better performance on tea category classification.
 
 Figure 3 shows the caffeine levels across tea categories in the training data.
 
-```{python}
-import altair as alt
-
-chart2 = alt.Chart(train_df, width = 100, height = 150).mark_bar().encode(
-    y=alt.Y("category:N", title="Tea category"),
-    x=alt.X("count():Q", stack="normalize",
-            title="Proportion within category",
-            axis=alt.Axis(format=".0%")),
-    color=alt.Color("caffeine_level:N", title="Caffeine level")
-)
-
-chart2
-```
+![caffeine_level_distribution_chart](./results/figures/caffeine_level_distribution_chart.png)
 
 **Figure 3.** The distribution of caffeine levels of each tea category.
 

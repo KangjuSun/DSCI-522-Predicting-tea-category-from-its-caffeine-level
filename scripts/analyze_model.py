@@ -1,6 +1,7 @@
-import pandas as pd
 import click
 from pathlib import Path
+import pandas as pd
+import pickle
 
 from sklearn.dummy import DummyClassifier
 from sklearn.model_selection import cross_val_score
@@ -240,11 +241,19 @@ def analyze(cv, scoring, seed, load_train, load_test, output):
     # Convert the model results dictionary to a DataFrame and save it to a CSV file.
     table_path = Path(output)/"tables"
     image_path = Path(output)/"figures"
+    model_path = Path(output)/"models"
     table_path.mkdir(parents=True, exist_ok=True)
     image_path.mkdir(parents=True, exist_ok=True)
+    model_path.mkdir(parents=True, exist_ok=True)
 
     df = pd.DataFrame.from_dict(results.scores, orient="index")
     df.to_csv(table_path/"model_result.csv")
+
+    # Save all trained models to the models directory
+    for model_name, model in results.models.items():
+        model_file = model_path/f"{model_name}.pkl"
+        with open(model_file, "wb") as f:
+            pickle.dump(model, f)
 
     return X_train, y_train, results, table_path, image_path
 

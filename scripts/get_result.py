@@ -4,9 +4,9 @@ import click
 import altair as alt
 import pandas as pd
 import numpy as np
+import pickle
+from pathlib import Path
 from sklearn.metrics import confusion_matrix
-
-from analyze_model import analyze
 
 
 def plot_validation_accuracy(result):
@@ -14,27 +14,17 @@ def plot_validation_accuracy(result):
 
     Parameters
     ----------
-    result : dict
-        Mapping of model names to dictionaries containing a ``CV Score``.
+    result : pd.DataFrame
+        DataFrame containing model names and their corresponding cross-validation scores.
 
     Returns
     -------
     alt.Chart
         Bar chart comparing validation accuracy across the models.
     """
-    plot_data = pd.DataFrame({
-        "Model": ["Dummy classifier", "Caffeine-only decision tree", "Full decision tree"],
-        "Validation accuracy": [
-            result["Dummy"]["CV Score"],
-            result["Caffeine-Only Decision Tree"]["CV Score"],
-            result["Full Decision Tree"]["CV Score"]
-        ]
-    })
-
-    chart = alt.Chart(plot_data, width = 100, height = 50).mark_bar().encode(
-        y=alt.Y("Model:N", sort='x', title="Model"),
-        x=alt.X("Validation accuracy:Q", title="Validation accuracy",
-                axis=alt.Axis(format=".0%"))
+    chart = alt.Chart(result.reset_index(), width = 100, height = 50).mark_bar().encode(
+        y=alt.Y("index:N", sort='x', title="Model"),
+        x=alt.X("CV Score:Q", axis=alt.Axis(format=".0%"))
     )
     return chart
 
@@ -58,7 +48,6 @@ def plot_confusion_matrix(tree, X_train, y_train):
     """
     predictions = tree.predict(X_train)
     labels = np.array([label.removesuffix(' Tea') for label in tree.classes_])
-
 
     confus_matrix = pd.DataFrame(
         confusion_matrix(y_train, predictions),
@@ -124,13 +113,10 @@ def plot_caffeine_level_distribution(train_df):
 
 
 @click.command()
-@click.option("--cv", default=3, help="Number of cross-validation folds.")
-@click.option("--scoring", default="accuracy", help="Scoring method for model evaluation.")
-@click.option("--seed", default=42, help="Random state for reproducibility.")
 @click.option("--load-train", default="../data/processed/tea_train.csv", help="Path to the input CSV file.")
-@click.option("--load-test", default="../data/processed/tea_test.csv", help="Path to the test CSV file.")
+@click.option("--load-score", default="../results/tables/model_result.csv", help="Path to the model scores CSV file.")
 @click.option("--output", default="../results", help="Directory to the output files.")
-def main(cv, scoring, seed, load_train, load_test, output):
+def main(load_train, load_score, output):
     """Train the tea-category models and save comparison outputs.
 
     This command runs model analysis, writes validation and caffeine-distribution
@@ -138,33 +124,37 @@ def main(cv, scoring, seed, load_train, load_test, output):
 
     Parameters
     ----------
-    cv : int
-        Number of cross-validation folds.
-    scoring : str
-        Scikit-learn scoring name used for model evaluation.
-    seed : int
-        Random seed used for reproducible training.
     load_train : str
         Path to the training CSV file.
-    load_test : str
-        Path to the test CSV file.
+    load_score : str
+        Path to the model scores CSV file.
     output : str
         Destination path for the model-results CSV file.
     """
-    X_train, y_train, results, table_path, image_path = analyze.callback(
-        cv=cv,
-        scoring=scoring,
-        seed=seed,
-        load_train=load_train,
-        load_test=load_test,
-        output=output,
-    )
+    image_path = Path(output)/"figures"
 
     # Save charts
-    chart = plot_validation_accuracy(results.scores)
+    scores = pd.read_csv(load_score, index_col=0)
+    train_data = pd.read_csv(load_train)
+    
+    chart = plot_validation_accuracy(scores)
     chart.save(image_path/"validation_accuracy_chart.png")
-    caffeine_dist_chart = plot_caffeine_level_distribution(pd.read_csv(load_train))
+    caffeine_dist_chart = plot_caffeine_level_distribution(train_data)
     caffeine_dist_chart.save(image_path/"caffeine_level_distribution_chart.png")
+
+    # Load saved models
+    model_path = Path(output)/"models"
+    results = type('obj', (object,), {'models': {}, 'scores': {}})()
+    for model_file in model_path.glob("*.pkl"):
+        model_name = model_file.stem
+        with open(model_file, "rb") as f:
+            results.models[model_name] = pickle.load(f)
+
+
+    X_train = train_data.drop("category", axis=1)
+    y_train = train_data["category"]
+
+    table_path = Path(output)/"tables"
 
     # Save confusion matrices
     conf_matrix = plot_confusion_matrix(results.models["Caffeine-Only Decision Tree"], X_train, y_train)

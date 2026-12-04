@@ -2,3 +2,5 @@
 .venv/
 .Rhistory
 .quarto
+/.quarto/
+**/*.quarto_ipynb

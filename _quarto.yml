@@ -2,6 +2,7 @@
 # https://github.com/UBC-MDS/DSCI_522_project-template-breast-cancer-predictor/blob/main/_quarto.yml
 
 project:
+  execute-dir: project # to fix relative file path problems
   render:
     - analysis/*.qmd
 

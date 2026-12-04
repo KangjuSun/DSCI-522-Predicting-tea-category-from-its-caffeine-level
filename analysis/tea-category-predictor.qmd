@@ -108,55 +108,23 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 train_df = pd.concat([X_train, y_train], axis=1)
-summary_table = (
-    train_df.groupby("category", as_index=False)
-    .agg(
-        count=("category", "size"),
-        most_frequent_caffeine=("caffeine_level", lambda x: x.mode().iloc[0]),
-        most_frequent_body=("body", lambda x: x.mode().iloc[0]),
-        mean_oxidation=("oxidation_level", "mean"),
-    )
-    .round({"mean_oxidation": 3})
-)
-
-summary_table
 ```
 
-From the training summary table, several tea categories share the exact same caffiene level, whereas the mean oxidation varies across categories. This strongly suggests that relying only on caffeine level will likely result in underfitting.
+```{python}
+#| label: tbl-eda-summary-table
+#| tbl-cap: Summary of features by target class.
+#| echo: false
+
+summary = pd.read_csv("./results/tables/eda_summary_table.csv", index_col=0)
+summary
+```
+
+
+From the training summary table, several tea categories share the exact same caffeine level, whereas the mean oxidation varies across categories. This strongly suggests that relying only on caffeine level will likely result in underfitting.
 
 While the summary table shows that several tea categories share the exact same most frequent caffeine level, looking only at the mode hides how much categories overlap across the full distribution. To inspect the complete spread of caffeine levels across each tea category, we plot the category counts below.
 
-```{python}
-import altair as alt
-alt.renderers.enable('png', scale_factor=2.0)
-
-chart = (
-    alt.Chart(train_df, width = 120, height = 200)
-    .mark_circle()
-    .encode(
-        x=alt.X(
-            "caffeine_level:N",
-            title="Caffeine Level",
-            sort=caffeine_level_order,
-            axis=alt.Axis(labelAngle=0),
-        ),
-        y=alt.Y("category:N", title="Tea Category"),
-        size=alt.Size(
-            "count():Q",
-            title="Number of Teas",
-            scale=alt.Scale(range=[50, 500]),
-        ),
-        color=alt.Color("category:N", legend=None),
-    )
-    .properties(
-        title="Tea Category Distribution by Caffeine Level",
-    )
-)
-
-chart
-```
-
-**Figure 1.** Tea category distribution by caffeine level category.
+![Tea category distribution by caffeine level category.](../results/figures/caffeine_by_tea_category.png){#fig-caffeine_by_tea_category}
 
 Caffeine level alone will not perform well as a predictor due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated.
 
@@ -168,8 +136,6 @@ To establish a performance benchmark, we first fit a dummy classifier that alway
 ```{python}
 #| label: dummy-score
 #| echo: false
-
-import pandas as pd
 
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Dummy"]].drop(columns=["Test Score"])
@@ -184,10 +150,8 @@ As expected, the baseline model has very low cross-validation accuracy due to se
 Because our feature space has discrete ordinal levels and clear domain thresholds, a Decision Tree Classifier is a interpretable choice. To directly answer our research question, we first train a decision tree using **only** caffeine level while dropping all other features, tuning the tree depth by 3-fold cross-validation.
 
 ```{python}
-#| label: dummy-score
+#| label: caffeine-model-score
 #| echo: false
-
-import pandas as pd
 
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"])
@@ -200,10 +164,8 @@ While using caffeine level improves validation accuracy over the dummy baseline,
 ## Full Mode: Decision Tree (All Features)
 
 ```{python}
-#| label: dummy-score
+#| label: full-model-score
 #| echo: false
-
-import pandas as pd
 
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Full Decision Tree"]].drop(columns=["Test Score"])
@@ -218,10 +180,8 @@ We compared three models to evaluate how well they predict tea category. Table 1
 **Table 1. Classification accuracy of the three models.**
 
 ```{python}
-#| label: dummy-score
+#| label: accuracy
 #| echo: false
-
-import pandas as pd
 
 pd.read_csv("./results/tables/model_result.csv", index_col=0)
 ```
@@ -230,7 +190,8 @@ pd.read_csv("./results/tables/model_result.csv", index_col=0)
 
 Figure 2 compares the mean cross-validation accuracy of the three models.
 
-![validation_accuracy_chart](./results/figures/validation_accuracy_chart.png)
+![validation_accuracy_chart](../results/figures/validation_accuracy_chart.png)
+
 
 **Figure 2.** Mean three-fold cross-validation accuracy of the three classification models on the training data.
 
@@ -238,24 +199,20 @@ In Figure 2, the caffeine only decision tree has a mean validation accuracy of 4
 
 ## Analysis of Misclassification
 
-**Table 2a. Confusion matrix for predicted tea types using only caffiene-level.**
+**Table 2a. Confusion matrix for predicted tea types using only caffeine-level.**
 ```{python}
-#| label: dummy-score
+#| label: caffeine-confusion-matrix
 #| echo: false
-
-import pandas as pd
 
 pd.read_csv("./results/tables/confusion_matrix.csv", index_col=0)
 ```
 
-Here we can see that the caffiene model always guess "Oolong", indicating a severe underfitting situation.
+Here we can see that the caffeine model always guess "Oolong", indicating a severe underfitting situation.
 
-**Table 2b. Confusion matrix for predicted tea types using caffiene-level, body, and oxidation-level.**
+**Table 2b. Confusion matrix for predicted tea types using caffeine-level, body, and oxidation-level.**
 ```{python}
-#| label: dummy-score
+#| label: full-confusion-matrix
 #| echo: false
-
-import pandas as pd
 
 pd.read_csv("./results/tables/full_confusion_matrix.csv", index_col=0)
 ```
@@ -266,7 +223,7 @@ The all features model show a better performance on tea category classification.
 
 Figure 3 shows the caffeine levels across tea categories in the training data.
 
-![caffeine_level_distribution_chart](./results/figures/caffeine_level_distribution_chart.png)
+![caffeine_level_distribution_chart](../results/figures/caffeine_level_distribution_chart.png)
 
 **Figure 3.** The distribution of caffeine levels of each tea category.
 

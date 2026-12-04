@@ -1,6 +1,8 @@
 ---
 title: "Predicting Tea Category from Tea Characteristics"
 author: "Clarissa Nada Dahjan | Julia Gorospe | Kangju Sun | Yingwen Liu"
+execute:
+  echo: false
 ---
 
 # Summary
@@ -37,84 +39,23 @@ To answer this question, we use [The Chinese Tea Dataset](https://chinatea.house
 an identifier, English and Chinese names, category, growing region, caffeine level, body, oxidation level, main flavour notes, a short written description and a tier. 
 Caffeine level is recorded as one of three values: low, moderate or high. The target we want to predict is the tea's category, which has eight classes: green, white, yellow, oolong, black, dark, pu'er and scented tea.
 
-```{python}
-#| label: load-data
-from pathlib import Path
-import requests
-import pandas as pd
-
-def get_project_root(marker: str = "pyproject.toml") -> Path:
-  current = Path.cwd().resolve()
-  for parent in [current, *current.parents]:
-    if (parent / marker).exists():
-      return parent
-
-project_root = get_project_root()
-
-# create the data folders if they don't exist
-# (git does not track empty folders)
-raw_dir = project_root / "data" / "raw"
-processed_dir = project_root / "data" / "processed"
-raw_dir.mkdir(parents=True, exist_ok=True)
-processed_dir.mkdir(parents=True, exist_ok=True)
-
-# download the data if we don't already have a copy
-url = "https://chinatea.house/data/chinese-tea-dataset.csv"
-data_path = raw_dir / "chinese-tea-dataset.csv"
-
-if not data_path.exists():
-    request = requests.get(url)
-    request.raise_for_status()
-    data_path.write_bytes(request.content)
-
-# read in data
-tea = pd.read_csv(data_path)
-print(f"Samples: {tea.shape[0]}; Features: {tea.shape[1]}")
-tea.head()
-```
-
 
 # Methods
 
 Using the dataset downloaded in the Introduction section, we evaluate our primary research question: **Can caffeine level alone serve as a reliable predictor of tea category?**
 
-### Data Preprocessing and Exploratory Data Analysis
+### Data 
 
-First, we remove unique identifiers and sparse attributes, retaining only the target variable (category) and three core features (caffeine level, body, and oxidation level). Although the primary flavor could also provide information, we exclude it here to keep the feature space compact.
+The data set used in this project is the Chinese Tea Dataset, compiled and maintained by China Tea House, an independent website of Chinese tea guides and reference data ([China Tea House 2026](https://chinatea.house/dataset/)). Each row in the data set describes one of 136 Chinese teas, including its category (e.g., green, oolong, black, pu'er) and several other attributes (e.g., production region, caffeine level, body, oxidation level and flavour notes). The caffeine levels and oxidation levels are estimates rather than laboratory measurements, and the records do not cite individual sources, so results should be interpreted with that in mind.
 
-```{python}
-from sklearn.model_selection import train_test_split
+We download the data with the script `scripts/download_data.py`. The data set is available as both a JSON and a CSV file, and we use the CSV version, `chinese-tea-dataset.csv`. From its 11 columns, we use the tea category as the response variable and three features as explanatory variables: caffeine level (low, moderate or high), body (from light to full) and oxidation level (a fraction from 0 to 1).
 
-clean_tea = tea[["category", "caffeine_level", "body", "oxidation_level"]]
-clean_path = processed_dir / "clean_tea.csv"
-clean_tea.to_csv(clean_path, index=False)
-
-clean_tea.head()
-```
-
-Next, we split the cleaned dataset into an 80% training set and a 20% test set. To strictly follow to the **Golden Rule** and prevent data leakage, we perform all exploratory data analysis and model selection exclusively on the training data.
-
-```{python}
-result = {}
-
-caffeine_level_order = ["low", "moderate", "high"]
-body_order = ["light", "light-medium", "medium", "medium-full", "full"]
-
-X = clean_tea.drop(columns=["category"])
-y = clean_tea["category"]
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-
-train_df = pd.concat([X_train, y_train], axis=1)
-```
+Before the analysis, the script `scripts/validate_split_data.py` checks that the data look the way we expect: the file format, the column names and types, missing values, empty rows, duplicate teas, oxidation levels outside the range 0 to 1, the category, caffeine and body labels, and whether each tea category has enough teas for a stratified train/test split. After the data are split, it also checks the training data for features with only one value, anomalous correlations between the tea category and the features, and anomalous correlations between the features. The analysis stops with an error if any check fails, except for strong correlations between the tea category and the features. Those only produce a warning, because tea categories are partly defined by how oxidized the leaves are.
 
 ```{python}
 #| label: tbl-eda-summary-table
 #| tbl-cap: Summary of features by target class.
-#| echo: false
-
+import pandas as pd
 summary = pd.read_csv("./results/tables/eda_summary_table.csv", index_col=0)
 summary
 ```
@@ -135,7 +76,6 @@ We chose **accuracy** as our evaluation metric because this is a multi-class cla
 To establish a performance benchmark, we first fit a dummy classifier that always predicts the most frequent tea category in the training set.
 ```{python}
 #| label: dummy-score
-#| echo: false
 
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Dummy"]].drop(columns=["Test Score"])
@@ -151,8 +91,6 @@ Because our feature space has discrete ordinal levels and clear domain threshold
 
 ```{python}
 #| label: caffeine-model-score
-#| echo: false
-
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"])
 ```
@@ -165,8 +103,6 @@ While using caffeine level improves validation accuracy over the dummy baseline,
 
 ```{python}
 #| label: full-model-score
-#| echo: false
-
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Full Decision Tree"]].drop(columns=["Test Score"])
 ```
@@ -181,7 +117,6 @@ We compared three models to evaluate how well they predict tea category. Table 1
 
 ```{python}
 #| label: accuracy
-#| echo: false
 
 pd.read_csv("./results/tables/model_result.csv", index_col=0)
 ```
@@ -202,8 +137,6 @@ In Figure 2, the caffeine only decision tree has a mean validation accuracy of 4
 **Table 2a. Confusion matrix for predicted tea types using only caffeine-level.**
 ```{python}
 #| label: caffeine-confusion-matrix
-#| echo: false
-
 pd.read_csv("./results/tables/confusion_matrix.csv", index_col=0)
 ```
 
@@ -212,8 +145,6 @@ Here we can see that the caffeine model always guess "Oolong", indicating a seve
 **Table 2b. Confusion matrix for predicted tea types using caffeine-level, body, and oxidation-level.**
 ```{python}
 #| label: full-confusion-matrix
-#| echo: false
-
 pd.read_csv("./results/tables/full_confusion_matrix.csv", index_col=0)
 ```
 

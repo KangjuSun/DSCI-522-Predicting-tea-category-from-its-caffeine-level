@@ -65,7 +65,7 @@ From the training summary table, several tea categories share the exact same caf
 
 While the summary table shows that several tea categories share the exact same most frequent caffeine level, looking only at the mode hides how much categories overlap across the full distribution. To inspect the complete spread of caffeine levels across each tea category, we plot the category counts below.
 
-![Tea category distribution by caffeine level category.](../results/figures/caffeine_by_tea_category.png){#fig-caffeine_by_tea_category}
+![Tea category distribution by caffeine level category.](../results/figures/caffeine_by_tea_category.png){#fig-caffeine_by_tea_category width=600px}
 
 Caffeine level alone will not perform well as a predictor due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated.
 
@@ -125,7 +125,7 @@ pd.read_csv("./results/tables/model_result.csv", index_col=0)
 
 Figure 2 compares the mean cross-validation accuracy of the three models.
 
-![validation_accuracy_chart](../results/figures/validation_accuracy_chart.png)
+![validation_accuracy_chart](../results/figures/validation_accuracy_chart.png){width=400px}
 
 
 **Figure 2.** Mean three-fold cross-validation accuracy of the three classification models on the training data.
@@ -154,7 +154,7 @@ The all features model show a better performance on tea category classification.
 
 Figure 3 shows the caffeine levels across tea categories in the training data.
 
-![caffeine_level_distribution_chart](../results/figures/caffeine_level_distribution_chart.png)
+![caffeine_level_distribution_chart](../results/figures/caffeine_level_distribution_chart.png){width=400px}
 
 **Figure 3.** The distribution of caffeine levels of each tea category.
 

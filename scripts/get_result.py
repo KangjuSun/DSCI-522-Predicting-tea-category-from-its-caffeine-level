@@ -22,7 +22,7 @@ def plot_validation_accuracy(result):
     alt.Chart
         Bar chart comparing validation accuracy across the models.
     """
-    chart = alt.Chart(result.reset_index(), width = 100, height = 50).mark_bar().encode(
+    chart = alt.Chart(result.reset_index(), width = 300, height = 120).mark_bar().encode(
         y=alt.Y("index:N", sort='x', title="Model"),
         x=alt.X("CV Score:Q", axis=alt.Axis(format=".0%"))
     )
@@ -101,7 +101,7 @@ def plot_caffeine_level_distribution(train_df):
     alt.Chart
         Normalized stacked bar chart of caffeine levels within each category.
     """
-    chart2 = alt.Chart(train_df, width = 100, height = 150).mark_bar().encode(
+    chart2 = alt.Chart(train_df, width = 300, height = 250).mark_bar().encode(
         y=alt.Y("category:N", title="Tea category"),
         x=alt.X("count():Q", stack="normalize",
                 title="Proportion within category",
@@ -138,9 +138,9 @@ def main(load_train, load_score, output):
     train_data = pd.read_csv(load_train)
     
     chart = plot_validation_accuracy(scores)
-    chart.save(image_path/"validation_accuracy_chart.png")
+    chart.save(image_path/"validation_accuracy_chart.png", scale_factor=2)
     caffeine_dist_chart = plot_caffeine_level_distribution(train_data)
-    caffeine_dist_chart.save(image_path/"caffeine_level_distribution_chart.png")
+    caffeine_dist_chart.save(image_path/"caffeine_level_distribution_chart.png", scale_factor=2)
 
     # Load saved models
     model_path = Path(output)/"models"

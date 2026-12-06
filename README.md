@@ -35,25 +35,65 @@ Then, clone this repository and move into it:
 
 Once cloned, execute the following commands from the root of this repository.
 
-1. If you don't have an ssh key yet, make one with the following command and press Enter at each question that it prompts you. This key is what gives you access to the Docker container.
+### 1. Make an ssh key
+
+If you don't have an ssh key yet, make one with the following command and press Enter at each question that it prompts you. This key is what gives you access to the Docker container.
 
 ``` bash
 ssh-keygen -t ed25519
 ```
 
-2. Download the [image](https://hub.docker.com/r/xilillusion/dsci-522-predicting-tea-category-from-its-caffeine-level)
+### 2. Download the Docker image
+
+Download the [image](https://hub.docker.com/r/xilillusion/dsci-522-predicting-tea-category-from-its-caffeine-level)
 
 ``` bash
 docker compose pull
 ```
 
-3. Run the analysis and render the report. 
+### 3. Run the analysis
+
+The analysis is split into five scripts. Run them in this order, because each script reads files that an earlier one wrote. Each command is one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed by itself when a command finishes, so there is nothing to stop afterwards.
+
+First, download the raw data from the [Chinese Tea Dataset](https://chinatea.house/dataset/) (you need an internet connection). If `data/raw/chinese-tea-dataset.csv` already exists, the script skips the download:
+
+``` bash
+docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://chinatea.house/data/chinese-tea-dataset.csv --write-to data/raw
+```
+
+Next, validate the data and split them into training and test sets. If the data fail a validation check, this script stops with an error:
+
+``` bash
+docker compose run --rm analysis-env uv run python scripts/validate_split_data.py --raw-data data/raw/chinese-tea-dataset.csv --write-to data/processed --seed 522
+```
+
+Then make the summary table and figure for the exploratory data analysis:
+
+``` bash
+docker compose run --rm analysis-env uv run python scripts/eda.py --train-data data/processed/tea_train.csv --write-table-to results/tables --write-figure-to results/figures
+```
+
+Fit the baseline and the two decision tree models, compare them with cross-validation, and score the best model on the test data:
+
+``` bash
+docker compose run --rm analysis-env uv run python scripts/analyze_model.py --load-train data/processed/tea_train.csv --load-test data/processed/tea_test.csv --output results
+```
+
+Finally, make the result figures and the confusion matrices from the saved models:
+
+``` bash
+docker compose run --rm analysis-env uv run python scripts/get_result.py --load-train data/processed/tea_train.csv --load-score results/tables/model_result.csv --output results
+```
+
+The scripts replace the files in `data/` and `results/`. To see what the arguments of a script mean, run it with `--help`.
+
+### 4. Render the report
 
 ``` bash
 docker compose run --rm analysis-env uv run quarto render
 ```
 
-Rendering runs each code block in the Quarto document, so it may take a few minutes to fully finish. There are data loading and manipulation blocks, so there will be expected changes to files in data/raw/ and data/processed/. The rendered report is written to analysis/tea-category-predictor.pdf and analysis/tea-category-predictor.html, updating the version in the repository. The `--rm` tag allows the container to remove itself whenever the render is complete.
+The report shows the figures and tables in `results/` and computes nothing itself, so run step 3 first. It is written to `analysis/tea-category-predictor.html` and `analysis/tea-category-predictor.pdf`, replacing the versions in this repository.
 
 
 ## Contributing

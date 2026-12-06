@@ -1,3 +1,9 @@
+"""Train three classification models and calculate cross validation scores.
+
+Fit and tune decision tree models for optimal max_depth hyperparamter. Compare dummy 
+classifier results with caffeine-only decision tree and more complex decision tree.
+"""
+
 import click
 from pathlib import Path
 import pandas as pd

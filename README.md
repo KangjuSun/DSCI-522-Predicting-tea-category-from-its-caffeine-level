@@ -35,7 +35,7 @@ Then, clone this repository and move into it:
 
 Once cloned, execute the following commands from the root of this repository.
 
-### Make an ssh key
+### 1. Make an ssh key
 
 If you don't have an ssh key yet, make one with the following command and press Enter at each question that it prompts you. This key is what gives you access to the Docker container.
 
@@ -43,7 +43,7 @@ If you don't have an ssh key yet, make one with the following command and press 
 ssh-keygen -t ed25519
 ```
 
-### Download the Docker image
+### 2. Download the Docker image
 
 Download the [image](https://hub.docker.com/r/xilillusion/dsci-522-predicting-tea-category-from-its-caffeine-level)
 
@@ -51,7 +51,7 @@ Download the [image](https://hub.docker.com/r/xilillusion/dsci-522-predicting-te
 docker compose pull
 ```
 
-### Run the analysis
+### 3. Run the analysis
 
 The analysis is split into five scripts. Run them in this order, because each script reads files that an earlier one wrote. Each command is one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed by itself when a command finishes, so there is nothing to stop afterwards.
 
@@ -87,7 +87,7 @@ docker compose run --rm analysis-env uv run python scripts/get_result.py --load-
 
 The scripts replace the files in `data/` and `results/`. To see what the arguments of a script mean, run it with `--help`.
 
-### Render the report
+### 4. Render the report
 
 ``` bash
 docker compose run --rm analysis-env uv run quarto render

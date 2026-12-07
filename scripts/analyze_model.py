@@ -253,6 +253,7 @@ def analyze(cv, scoring, seed, load_train, load_test, output):
     model_path.mkdir(parents=True, exist_ok=True)
 
     df = pd.DataFrame.from_dict(results.scores, orient="index")
+    df = df.fillna("Not Evaluated")
     df.to_csv(table_path/"model_result.csv")
 
     # Save all trained models to the models directory

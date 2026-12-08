@@ -1,52 +1,29 @@
 ---
 title: "Predicting Tea Category from Tea Characteristics"
 author: "Clarissa Nada Dahjan | Julia Gorospe | Kangju Sun | Yingwen Liu"
-execute:
-  echo: false
 ---
 
 # Summary
 
-In this project we ask whether a Chinese tea's caffeine level can be used to predict its category. 
-The dataset has eight categories: green, white, yellow, oolong, black, dark, pu'er and scented tea. 
-Using The [Chinese Tea Dataset](https://chinatea.house/dataset/), which describes 136 named Chinese teas, 
-we train a decision tree classifier that uses caffeine level 
-(low, moderate or high) as its predictor. We compare it against a baseline that always predicts the most common category 
-(oolong, 25% of teas), and a decision tree with three features: caffeine level, body, and oxidation level. This matters because shops and drinkers often treat the tea types 
-as a guide to caffeine levels. If category cannot be recovered from caffeine, that rule of thumb is unreliable, and people 
-limiting caffeine should not rely on tea type alone.
+In this project we ask whether a Chinese tea's caffeine level can be used to predict its category. The dataset has eight categories: green, white, yellow, oolong, black, dark, pu'er and scented tea. Using The Chinese Tea Dataset [@ChinaTeaHouse], which describes 136 named Chinese teas, we train a decision tree classifier that uses caffeine level (low, moderate or high) as its predictor. We compare it against a baseline that always predicts the most common category (oolong, 25% of teas), and a decision tree with three features: caffeine level, body, and oxidation level. This matters because shops and drinkers often treat the tea types as a guide to caffeine levels. If category cannot be recovered from caffeine, that rule of thumb is unreliable, and people limiting caffeine should not rely on tea type alone.
 
-The main limitations are the following:
-
-1.  Caffeine is recorded as a coarse three-level label rather than a measured amount, and most teas (69%) are labelled "moderate".  
-2.  A model using caffeine alone can therefore identify at most three categories, which caps accuracy at about 41%.  
-3.  The dataset is small, two categories are rare (4 yellow and 9 dark teas), and several teas appear twice under different spellings.  
-
-
+This analysis is limited by the fact that caffeine is recorded as a coarse three-level label rather than a measured amount with most teas (69%) labelled as "moderate". In addition, the dataset is small, two categories are rare (4 yellow and 9 dark teas), and several teas appear twice under different spellings.
 
 # Introduction
 
-Tea is a major source of caffeine and is highly consumed in China. 
-Caffeine intake of up to 400 mg per day does not raise health concerns for healthy adults ([Yong et al., 2022](https://pubmed.ncbi.nlm.nih.gov/35513285/)), but people who are sensitive to caffeine, or who need to limit it, have to judge how much they are taking in. 
-Tea drinkers often use a tea's category as a rough guide, assuming for example that white and green teas are low in caffeine and black teas are high. However, caffeine content varies with tea variety, geographical origin 
-and season ([Zhang et al., 2022](https://www.maxapress.com/article/id/62e78ad3ce60b94f990b397f)), and a nationwide study of Chinese teas found that average caffeine content differed only modestly between categories, from about 27 mg/g for oolong to 43 mg/g for yellow tea ([Yong et al., 2022](https://pubmed.ncbi.nlm.nih.gov/35513285/)).
+Tea is a major source of caffeine and is highly consumed in China. Caffeine intake of up to 400 mg per day does not raise health concerns for healthy adults [@Yong2022], but people who are sensitive to caffeine, or who need to limit it, have to judge how much they are taking in. Tea drinkers often use a tea's category as a rough guide, assuming for example that white and green teas are low in caffeine and black teas are high. However, caffeine content varies with tea variety, geographical origin and season [@Zhang2022], and a nationwide study of Chinese teas found that average caffeine content differed only modestly between categories, from about 27 mg/g for oolong to 43 mg/g for yellow tea [@Yong2022].
 
-In this project, we use a machine learning algorithm to predict a Chinese tea's category (for example green, oolong or black tea) given its caffeine level. 
-Answering this question is important because it tests how reliable category is as a guide to caffeine. If caffeine level strongly predicts category, the two carry overlapping information and category is a reasonable shortcut. 
-If it does not, the common rule of thumb is unreliable, and people limiting their caffeine should look for caffeine information directly rather than relying on tea type.
+In this project, we use a machine learning algorithm to predict a Chinese tea's category (for example green, oolong or black tea) given its caffeine level. Answering this question is important because it tests how reliable category is as a guide to caffeine. If caffeine level strongly predicts category, the two carry overlapping information and category is a reasonable shortcut. If it does not, the common rule of thumb is unreliable, and people limiting their caffeine should look for caffeine information directly rather than relying on tea type.
 
-To answer this question, we use [The Chinese Tea Dataset](https://chinatea.house/dataset/). It contains 136 named Chinese teas, such as Xi Hu Longjing and Menghai 7542, each described by 11 columns:
-an identifier, English and Chinese names, category, growing region, caffeine level, body, oxidation level, main flavour notes, a short written description and a tier. 
-Caffeine level is recorded as one of three values: low, moderate or high. The target we want to predict is the tea's category, which has eight classes: green, white, yellow, oolong, black, dark, pu'er and scented tea.
-
+To answer this question, we use The Chinese Tea Dataset [@ChinaTeaHouse]. It contains 136 named Chinese teas, such as Xi Hu Longjing and Menghai 7542, each described by 11 columns: an identifier, English and Chinese names, category, growing region, caffeine level, body, oxidation level, main flavour notes, a short written description and a tier. Caffeine level is recorded as one of three values: low, moderate or high. The target we want to predict is the tea's category, which has eight classes: green, white, yellow, oolong, black, dark, pu'er and scented tea.
 
 # Methods
 
 Using the dataset downloaded in the Introduction section, we evaluate our primary research question: **Can caffeine level alone serve as a reliable predictor of tea category?**
 
-### Data 
+### Data
 
-The data set used in this project is the Chinese Tea Dataset, compiled and maintained by China Tea House, an independent website of Chinese tea guides and reference data ([China Tea House 2026](https://chinatea.house/dataset/)). Each row in the data set describes one of 136 Chinese teas, including its category (e.g., green, oolong, black, pu'er) and several other attributes (e.g., production region, caffeine level, body, oxidation level and flavour notes). The caffeine levels and oxidation levels are estimates rather than laboratory measurements, and the records do not cite individual sources, so results should be interpreted with that in mind.
+The data set used in this project is the Chinese Tea Dataset, compiled and maintained by China Tea House, an independent website of Chinese tea guides and reference data [@ChinaTeaHouse]. Each row in the data set describes one of 136 Chinese teas, including its category (e.g., green, oolong, black, pu'er) and several other attributes (e.g., production region, caffeine level, body, oxidation level and flavour notes). The caffeine levels and oxidation levels are estimates rather than laboratory measurements, and the records do not cite individual sources, so results should be interpreted with that in mind.
 
 We download the data with the script `scripts/download_data.py`. The data set is available as both a JSON and a CSV file, and we use the CSV version, `chinese-tea-dataset.csv`. From its 11 columns, we use the tea category as the response variable and three features as explanatory variables: caffeine level (low, moderate or high), body (from light to full) and oxidation level (a fraction from 0 to 1).
 
@@ -60,68 +37,74 @@ summary = pd.read_csv("./results/tables/eda_summary_table.csv", index_col=0)
 summary
 ```
 
+While everal tea categories have the same most frequent caffeine level, mean oxidation varies across categories (@tbl-eda-summary-table). This strongly suggests that models relying only on caffeine level will likely underfit.
 
-From the training summary table, several tea categories share the exact same caffeine level, whereas the mean oxidation varies across categories. This strongly suggests that relying only on caffeine level will likely result in underfitting.
+While @tbl-eda-summary-table shows that several tea categories share the same most frequent caffeine level, looking only at the mode hides how categories overlap across the full distribution. To inspect the complete spread of caffeine levels across each tea category, each category count is plotted (@fig-caffeine_by_tea_category).
 
-While the summary table shows that several tea categories share the exact same most frequent caffeine level, looking only at the mode hides how much categories overlap across the full distribution. To inspect the complete spread of caffeine levels across each tea category, we plot the category counts below.
+![Tea category distribution by caffeine level category.](../results/figures/caffeine_by_tea_category.png){#fig-caffeine_by_tea_category width="500px"}
 
-![Tea category distribution by caffeine level category.](../results/figures/caffeine_by_tea_category.png){#fig-caffeine_by_tea_category width=500px}
-
-Caffeine level alone will not perform well as a predictor due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated.
+Caffeine level alone will not perform well as a predictor of caffeine class due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated (@fig-caffeine_by_tea_category).
 
 ## Baseline Model: Dummy Classifier
 
-We chose **accuracy** as our evaluation metric because this is a multi-class classification where all tea categories are equally important. Unlike domains such as medical screening, incorrectly labeling one tea category as another has no asymmetric penalty. Because our training set does not suffer from class imbalance, accuracy provides a reliable measure of model performance across all eight tea categories.
+We chose **accuracy** as our evaluation metric because this is a multi-class classification where all tea categories are equally important. Unlike domains such as medical screening, incorrectly labeling one tea category as another has no asymmetric penalty.
 
 To establish a performance benchmark, we first fit a dummy classifier that always predicts the most frequent tea category in the training set.
+
 ```{python}
-#| label: dummy-score
+#| label: tbl-dummy-score
+#| tbl-cap: Accuracy scores for baseline classifier (most frequent).
 
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
-df.loc[["Dummy"]].drop(columns=["Test Score"])
+dummy_score = round(float(df.loc["Dummy"]["CV Score"]),3)
+df.loc[["Dummy"]].drop(columns=["Test Score"]).round(3)
 ```
 
-As expected, the baseline model has very low cross-validation accuracy due to severe underfitting, confirming the need for a more complex model.
+@tbl-dummy-score shows a low cross-validation accuracy of `{python} dummy_score`, indicating that the baseline model underfits and a more complex model is needed to accurately predict tea category.
 
 ## Single-Feature Model: Decision Tree (Caffeine Level Only)
 
 Because our feature space has discrete ordinal levels and clear domain thresholds, a Decision Tree Classifier is a interpretable choice. To directly answer our research question, we first train a decision tree using **only** caffeine level while dropping all other features, tuning the tree depth by 3-fold cross-validation.
 
 ```{python}
-#| label: caffeine-model-score
-df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
-df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"])
+#| label: tbl-caffeine-model-score
+#| tbl-cap: Accuracy score for decision tree classifier (caffeine level only)
+
+caf_score = round(float(df.loc["Caffeine-Only Decision Tree"]["CV Score"]),3)
+df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"]).round(3)
 ```
 
-While using caffeine level improves validation accuracy over the dummy baseline, the overall predictive performance remains weak. Caffeine level alone is insufficient to reliably distinguish between tea categories.
+While using caffeine level to predict tea category increases validation accuracy to `{python} caf_score` from the baseline score of `{python} dummy_score`, the overall predictive performance remains weak (@tbl-caffeine-model-score). Caffeine level alone is insufficient to reliably distinguish between tea categories.
 
 ## Full Mode: Decision Tree (All Features)
 
 ```{python}
-#| label: full-model-score
-df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
-df.loc[["Full Decision Tree"]].drop(columns=["Test Score"])
+#| label: tbl-full-model-score
+#| tbl-cap: Accuracy score for decision tree classifier (multiple features)
+
+full_score = round(float(df.loc["Full Decision Tree"]["CV Score"]),3)
+df.loc[["Full Decision Tree"]].drop(columns=["Test Score"]).round(3)
 ```
 
-Comparing validation results across all three models shows a great jump in validation accuracy once body and oxidation level are included. Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.
+Comparing validation results across all three models shows an increase in validation accuracy to `{python} full_score` after tea body and oxidation level are included (@tbl-full-model-score). Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.
 
 # Results
 
-We compared three models to evaluate how well they predict tea category. Table 1 shows their mean cross-validation accuracy on the training data. The test accuracy is also reported for the selected full decision tree.
+We compared three models to evaluate how well they predict tea category. @tbl-accuracy shows their mean cross-validation accuracy on the training data. The test accuracy is also reported for the selected full decision tree.
 
 ```{python}
 #| label: tbl-accuracy
-#| tbl-cap: Classification accuracy of the three models.
-pd.read_csv("./results/tables/model_result.csv", index_col=0)
+#| tbl-cap: Accuracy scores for candidate classifier models
+round(df, 3)
 ```
 
 ## Validation Accuracy Comparison
 
-Figure 2 compares the mean cross-validation accuracy of the three models.
+@fig-mean-accuracy compares the mean cross-validation accuracy of the three models.
 
-![Mean three-fold cross-validation accuracy of the three classification models on the training data.](../results/figures/validation_accuracy_chart.png){width=400px}
+![Mean three-fold cross-validation accuracy of the three classification models on the training data.](../results/figures/validation_accuracy_chart.png){#fig-mean-accuracy width="600px"}
 
-In Figure 2, the caffeine only decision tree has a mean validation accuracy of 40.7%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding body and oxidation level can improve prediction accuracy.
+In @fig-mean-accuracy, the caffeine only decision tree has a mean validation accuracy of `{python} f"{round(caf_score * 100,3)}%"`, while the full decision tree is `{python} f"{full_score *100}%"`. This suggests that caffeine level alone is not sufficient to predict tea category. Adding tea body and oxidation level improves prediction accuracy by more than twice.
 
 ## Analysis of Misclassification
 
@@ -131,7 +114,7 @@ In Figure 2, the caffeine only decision tree has a mean validation accuracy of 4
 pd.read_csv("./results/tables/confusion_matrix.csv", index_col=0)
 ```
 
-Here we can see that the caffeine model usually guess "Oolong", indicating a severe underfitting situation.
+@tbl-caffeine-confusion-matrix shows that the caffeine-only model overpredicts the "Oolong" category, indicitive of underfitting.
 
 ```{python}
 #| label: tbl-full-confusion-matrix
@@ -139,36 +122,22 @@ Here we can see that the caffeine model usually guess "Oolong", indicating a sev
 pd.read_csv("./results/tables/full_confusion_matrix.csv", index_col=0)
 ```
 
-The all features model show a better performance on tea category classification. However, with current limited features, the tea category Scented is hard to classify. We may introduce the primary flavor as a feature in further analysis.
+The model with all features included shows a better performance on tea category classification (@tbl-full-confusion-matrix). However, with current limited features, the tea category "Scented" is not identified well. Introducing primary flavor as a feature could benefit further analyses.
 
 ## Caffeine Levels Across Tea Categories
 
-Figure 3 shows the caffeine levels across tea categories in the training data.
+@fig-caffeine_level_distribution shows the caffeine levels across tea categories in the training data.
 
-![The distribution of caffeine levels of each tea category.](../results/figures/caffeine_level_distribution_chart.png){width=400px}
+![The distribution of caffeine levels of each tea category.](../results/figures/caffeine_level_distribution_chart.png){#fig-caffeine_level_distribution width="600px"}
 
-Figure 3 shows that different tea types can have similar caffeine levels. For example, green tea and scented tea both have low and moderate levels. Black tea and pu'er tea both have moderate and high levels. This shows why it is hard to predict tea type using only caffeine level.
-
+@fig-caffeine_level_distribution shows that different tea types can have similar caffeine levels. For example, green tea and scented tea both have low and moderate levels. Black tea and pu'er tea both have moderate and high levels. This demonstrates the difficulties in predicting tea category using only caffeine level.
 
 # Discussion
 
-The 3-level caffeine category did not distinguish tea category well. From Table 3 it is clear that there is difficultly differentiating any tea from the oolong category based on caffeine level alone. Adding information about tea body and oxidation level improved the ability to accurately identify a tea category. 
+The 3-level caffeine category did not distinguish tea category well. From @tbl-caffeine-confusion-matrix it is clear that there is difficultly differentiating any tea from the oolong category based on caffeine level alone. Adding information about tea body and oxidation level improved the ability to accurately identify a tea category.
 
-For individuals looking to limit their caffeine intake, using tea categories alone may not be a precise proxy for caffeine content. Beyond variation in caffeine levels within a category, method of tea preparation also impacts available caffeine content ([Oliveira, 2012](https://doi.org/10.1590/S0101-20612012005000009)). Tea drinkers may want to assess more characteristics of a tea when selecting a variety than simply the tea category or caffeine level. The oxidation level plays a large role in the flavour of a tea which may influence preferences in taste aside from caffeine content ([Chen et al., 2021](https://doi.org/10.1016/j.foodres.2021.110613)). For example, green teas have low oxidation levels because they are heat treated after harvest to kill the enzymes that complete the process while white and black teas have higher oxidation levels because they are allowed to dry naturally. 
+For individuals looking to limit their caffeine intake, using tea categories alone may not be a precise proxy for caffeine content. Beyond variation in caffeine levels within a category, method of tea preparation also impacts available caffeine content [@Oliveira2012]. Tea drinkers may want to assess more characteristics of a tea when selecting a variety than simply the tea category or caffeine level. The oxidation level plays a large role in the flavour of a tea which may influence preferences in taste aside from caffeine content [@Chen2021]. For example, green teas have low oxidation levels because they are heat treated after harvest to kill the enzymes that complete the process while white and black teas have higher oxidation levels because they are allowed to dry naturally.
 
 The results of the decision tree classifier confirmed our expectation that caffeine level would not predict tea category well. However, the analysis is limited by the coarseness of the caffeine categories and class imbalance favouring the moderate category. A more granular or even a numeric caffeine level could change the conclusion of this analysis. The dataset is relatively small with a fair bit of class imbalance which may hinder the performance of a decision tree classifier. Additional methods for weighting the classes may be difficult to implement given the size of some of the categories.
 
 Given the context of the introduction and the most common concern tea drinkers may have, it may be more valuable to further assess the efficacy of predicting caffeine-level from other tea factors. Oxidation level is a stronger single-feature candidate for predicting tea category because traditional tea classifications is closely related to oxidation ranges. For the future plan, fit a simple decision tree on each candidate feature separately using cross-validation, comparing accuracy against the baseline model.
-
-
-# References
-
-Chen, L., Liu, F., Yang, Y., Tu, Z., Lin, J., Ye, Y., Xu, P. (2021). Oxygen-enriched fermentation improves the taste of black tea by reducing the bitter and astringent metabolites. *Food Research International, 148, Article 110613. Available from: https://doi.org/10.1016/j.foodres.2021.110613
-
-China Tea House. Chinese Tea Dataset. Accessed Nov 16, 2026. Available from: <https://chinatea.house/dataset/>
-
-Oliveira, Rafaela. (2012). Quantification of catechins and caffeine from green tea (Camellia sinensis) infusions, extract, and ready-to-drink beverages. Food Science and Technology. 32. 163-166. 10.1590/S0101-20612012005000009. 
-
-Yong, L., Song, Y., Xiao, X., Sui, H., Xu, H., Tan, R., Yang, X., Song, J., Li, J., & Wei, S. (2022). Quantitative probabilistic assessment of caffeine intake from tea in Chinese adult consumers based on nationwide caffeine content determination and tea consumption survey. *Food and Chemical Toxicology, 165*, Article 113102. <https://doi.org/10.1016/j.fct.2022.113102>
-
-Zhang, S., Jin, J., Chen, J., Ercisli, S., & Chen, L. (2022). Purine alkaloids in tea plants: Component, biosynthetic mechanism and genetic variation. *Beverage Plant Research, 2*, Article 13. <https://doi.org/10.48130/BPR-2022-0013>

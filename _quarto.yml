@@ -6,6 +6,11 @@ project:
   render:
     - analysis/*.qmd
 
+execute:
+  echo: false
+
+bibliography: references.bib
+
 format:
   html:
     embed-resources: true

@@ -2423,7 +2423,7 @@ Table 2: Accuracy scores for baseline classifier (most frequent).
 </figure>
 </div>
 </div>
-<p>As shown by the low cross-validation accuracy in <a href="#tbl-dummy-score" class="quarto-xref">Table 2</a>, the baseline model underfits the target which confirms the need for a more complex model.</p>
+<p><a href="#tbl-dummy-score" class="quarto-xref">Table 2</a> shows a low cross-validation accuracy of 0.25, indicating that the baseline model underfits and a more complex model is needed to accurately predict tea category.</p>
 </section>
 <section id="single-feature-model-decision-tree-caffeine-level-only" class="level2">
 <h2 class="anchored" data-anchor-id="single-feature-model-decision-tree-caffeine-level-only">Single-Feature Model: Decision Tree (Caffeine Level Only)</h2>
@@ -2450,8 +2450,8 @@ Table 3: Accuracy score for decision tree classifier (caffeine level only)
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Caffeine-Only Decision Tree</th>
-<td>0.407407</td>
-<td>0.407407</td>
+<td>0.407</td>
+<td>0.407</td>
 </tr>
 </tbody>
 </table>
@@ -2462,7 +2462,7 @@ Table 3: Accuracy score for decision tree classifier (caffeine level only)
 </figure>
 </div>
 </div>
-<p>While using caffeine level to predict tea category improves validation accuracy over the dummy baseline, the overall predictive performance remains weak (<a href="#tbl-caffeine-model-score" class="quarto-xref">Table 3</a>). Caffeine level alone is insufficient to reliably distinguish between tea categories.</p>
+<p>While using caffeine level to predict tea category increases validation accuracy to 0.407 from the baseline score of 0.25, the overall predictive performance remains weak (<a href="#tbl-caffeine-model-score" class="quarto-xref">Table 3</a>). Caffeine level alone is insufficient to reliably distinguish between tea categories.</p>
 </section>
 <section id="full-mode-decision-tree-all-features" class="level2">
 <h2 class="anchored" data-anchor-id="full-mode-decision-tree-all-features">Full Mode: Decision Tree (All Features)</h2>
@@ -2488,8 +2488,8 @@ Table 4: Accuracy score for decision tree classifier (multiple features)
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Full Decision Tree</th>
-<td>0.925926</td>
-<td>0.87963</td>
+<td>0.926</td>
+<td>0.88</td>
 </tr>
 </tbody>
 </table>
@@ -2500,7 +2500,7 @@ Table 4: Accuracy score for decision tree classifier (multiple features)
 </figure>
 </div>
 </div>
-<p>Comparing validation results across all three models shows an increase in validation accuracy after tea body and oxidation level are included (<a href="#tbl-full-model-score" class="quarto-xref">Table 4</a>). Having selected the <strong>Full Decision Tree</strong> as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.</p>
+<p>Comparing validation results across all three models shows an increase in validation accuracy to 0.88 after tea body and oxidation level are included (<a href="#tbl-full-model-score" class="quarto-xref">Table 4</a>). Having selected the <strong>Full Decision Tree</strong> as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.</p>
 </section>
 </section>
 <section id="results" class="level1">
@@ -2529,20 +2529,20 @@ Table 5: Accuracy scores for candidate classifier models
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Dummy</th>
-<td>0.250000</td>
-<td>0.250000</td>
-<td>NaN</td>
+<td>0.250</td>
+<td>0.250</td>
+<td>Not Evaluated</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Caffeine-Only Decision Tree</th>
-<td>0.407407</td>
-<td>0.407407</td>
-<td>NaN</td>
+<td>0.407</td>
+<td>0.407</td>
+<td>Not Evaluated</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Full Decision Tree</th>
-<td>0.925926</td>
-<td>0.879630</td>
+<td>0.926</td>
+<td>0.880</td>
 <td>0.75</td>
 </tr>
 </tbody>
@@ -2567,7 +2567,7 @@ Figure 2: Mean three-fold cross-validation accuracy of the three classification
 </figcaption>
 </figure>
 </div>
-<p>In <a href="#fig-mean-accuracy" class="quarto-xref">Figure 2</a>, the caffeine only decision tree has a mean validation accuracy of 40.7%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding tea body and oxidation level improves prediction accuracy.</p>
+<p>In <a href="#fig-mean-accuracy" class="quarto-xref">Figure 2</a>, the caffeine only decision tree has a mean validation accuracy of 40.7%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding tea body and oxidation level improves prediction accuracy by more than twice.</p>
 </section>
 <section id="analysis-of-misclassification" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-of-misclassification">Analysis of Misclassification</h2>

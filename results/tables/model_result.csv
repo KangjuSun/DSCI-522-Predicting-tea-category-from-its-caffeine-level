@@ -1,4 +1,4 @@
 ,Train Score,CV Score,Test Score
-Dummy,0.25,0.25,
-Caffeine-Only Decision Tree,0.40740740740740744,0.4074074074074074,
+Dummy,0.25,0.25,Not Evaluated
+Caffeine-Only Decision Tree,0.40740740740740744,0.4074074074074074,Not Evaluated
 Full Decision Tree,0.9259259259259259,0.8796296296296297,0.75

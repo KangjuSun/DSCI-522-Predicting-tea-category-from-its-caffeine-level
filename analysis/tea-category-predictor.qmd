@@ -56,10 +56,11 @@ To establish a performance benchmark, we first fit a dummy classifier that alway
 #| tbl-cap: Accuracy scores for baseline classifier (most frequent).
 
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
-df.loc[["Dummy"]].drop(columns=["Test Score"])
+dummy_score = round(float(df.loc["Dummy"]["CV Score"]),3)
+df.loc[["Dummy"]].drop(columns=["Test Score"]).round(3)
 ```
 
-As shown by the low cross-validation accuracy in @tbl-dummy-score, the baseline model underfits the target which confirms the need for a more complex model.
+@tbl-dummy-score shows a low cross-validation accuracy of `{python} dummy_score`, indicating that the baseline model underfits and a more complex model is needed to accurately predict tea category.
 
 ## Single-Feature Model: Decision Tree (Caffeine Level Only)
 
@@ -68,11 +69,12 @@ Because our feature space has discrete ordinal levels and clear domain threshold
 ```{python}
 #| label: tbl-caffeine-model-score
 #| tbl-cap: Accuracy score for decision tree classifier (caffeine level only)
-df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
-df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"])
+
+caf_score = round(float(df.loc["Caffeine-Only Decision Tree"]["CV Score"]),3)
+df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"]).round(3)
 ```
 
-While using caffeine level to predict tea category improves validation accuracy over the dummy baseline, the overall predictive performance remains weak (@tbl-caffeine-model-score). Caffeine level alone is insufficient to reliably distinguish between tea categories.
+While using caffeine level to predict tea category increases validation accuracy to `{python} caf_score` from the baseline score of `{python} dummy_score`, the overall predictive performance remains weak (@tbl-caffeine-model-score). Caffeine level alone is insufficient to reliably distinguish between tea categories.
 
 ## Full Mode: Decision Tree (All Features)
 
@@ -80,11 +82,11 @@ While using caffeine level to predict tea category improves validation accuracy 
 #| label: tbl-full-model-score
 #| tbl-cap: Accuracy score for decision tree classifier (multiple features)
 
-df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
-df.loc[["Full Decision Tree"]].drop(columns=["Test Score"])
+full_score = round(float(df.loc["Full Decision Tree"]["CV Score"]),3)
+df.loc[["Full Decision Tree"]].drop(columns=["Test Score"]).round(3)
 ```
 
-Comparing validation results across all three models shows an increase in validation accuracy after tea body and oxidation level are included (@tbl-full-model-score). Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.
+Comparing validation results across all three models shows an increase in validation accuracy to `{python} full_score` after tea body and oxidation level are included (@tbl-full-model-score). Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.
 
 # Results
 
@@ -93,7 +95,7 @@ We compared three models to evaluate how well they predict tea category. @tbl-ac
 ```{python}
 #| label: tbl-accuracy
 #| tbl-cap: Accuracy scores for candidate classifier models
-pd.read_csv("./results/tables/model_result.csv", index_col=0)
+round(df, 3)
 ```
 
 ## Validation Accuracy Comparison
@@ -102,7 +104,7 @@ pd.read_csv("./results/tables/model_result.csv", index_col=0)
 
 ![Mean three-fold cross-validation accuracy of the three classification models on the training data.](../results/figures/validation_accuracy_chart.png){#fig-mean-accuracy width="600px"}
 
-In @fig-mean-accuracy, the caffeine only decision tree has a mean validation accuracy of 40.7%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding tea body and oxidation level improves prediction accuracy.
+In @fig-mean-accuracy, the caffeine only decision tree has a mean validation accuracy of `{python} f"{round(caf_score * 100,3)}%"`, while the full decision tree is `{python} f"{full_score *100}%"`. This suggests that caffeine level alone is not sufficient to predict tea category. Adding tea body and oxidation level improves prediction accuracy by more than twice.
 
 ## Analysis of Misclassification
 

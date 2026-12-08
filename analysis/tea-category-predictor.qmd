@@ -83,8 +83,6 @@ df.loc[["Dummy"]].drop(columns=["Test Score"])
 
 As expected, the baseline model has very low cross-validation accuracy due to severe underfitting, confirming the need for a more complex model.
 
----
-
 ## Single-Feature Model: Decision Tree (Caffeine Level Only)
 
 Because our feature space has discrete ordinal levels and clear domain thresholds, a Decision Tree Classifier is a interpretable choice. To directly answer our research question, we first train a decision tree using **only** caffeine level while dropping all other features, tuning the tree depth by 3-fold cross-validation.
@@ -96,8 +94,6 @@ df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"])
 ```
 
 While using caffeine level improves validation accuracy over the dummy baseline, the overall predictive performance remains weak. Caffeine level alone is insufficient to reliably distinguish between tea categories.
-
----
 
 ## Full Mode: Decision Tree (All Features)
 
@@ -125,7 +121,7 @@ Figure 2 compares the mean cross-validation accuracy of the three models.
 
 ![Mean three-fold cross-validation accuracy of the three classification models on the training data.](../results/figures/validation_accuracy_chart.png){width=400px}
 
-In Figure 2, the caffeine only decision tree has a mean validation accuracy of 44.4%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding body and oxidation level can improve prediction accuracy.
+In Figure 2, the caffeine only decision tree has a mean validation accuracy of 40.7%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding body and oxidation level can improve prediction accuracy.
 
 ## Analysis of Misclassification
 

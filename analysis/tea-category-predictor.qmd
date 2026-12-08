@@ -61,67 +61,71 @@ summary
 ```
 
 
-From the training summary table, several tea categories share the exact same caffeine level, whereas the mean oxidation varies across categories. This strongly suggests that relying only on caffeine level will likely result in underfitting.
+While everal tea categories have the same most frequent caffeine level, mean oxidation varies across categories (@tbl-eda-summary-table). This strongly suggests that models relying only on caffeine level will likely underfit.
 
-While the summary table shows that several tea categories share the exact same most frequent caffeine level, looking only at the mode hides how much categories overlap across the full distribution. To inspect the complete spread of caffeine levels across each tea category, we plot the category counts below.
+While @tbl-eda-summary-table shows that several tea categories share the same most frequent caffeine level, looking only at the mode hides how categories overlap across the full distribution. To inspect the complete spread of caffeine levels across each tea category, each category count is plotted (@fig-caffeine_by_tea_category).
 
 ![Tea category distribution by caffeine level category.](../results/figures/caffeine_by_tea_category.png){#fig-caffeine_by_tea_category width=500px}
 
-Caffeine level alone will not perform well as a predictor due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated.
+Caffeine level alone will not perform well as a predictor of caffeine class due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated (@fig-caffeine_by_tea_category).
 
 ## Baseline Model: Dummy Classifier
 
-We chose **accuracy** as our evaluation metric because this is a multi-class classification where all tea categories are equally important. Unlike domains such as medical screening, incorrectly labeling one tea category as another has no asymmetric penalty. Because our training set does not suffer from class imbalance, accuracy provides a reliable measure of model performance across all eight tea categories.
+We chose **accuracy** as our evaluation metric because this is a multi-class classification where all tea categories are equally important. Unlike domains such as medical screening, incorrectly labeling one tea category as another has no asymmetric penalty.
 
 To establish a performance benchmark, we first fit a dummy classifier that always predicts the most frequent tea category in the training set.
 ```{python}
-#| label: dummy-score
+#| label: tbl-dummy-score
+#| tbl-cap: Accuracy scores for baseline classifier (most frequent).
 
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Dummy"]].drop(columns=["Test Score"])
 ```
 
-As expected, the baseline model has very low cross-validation accuracy due to severe underfitting, confirming the need for a more complex model.
+As shown by the low cross-validation accuracy in @tbl-dummy-score, the baseline model underfits the target which confirms the need for a more complex model.
 
 ## Single-Feature Model: Decision Tree (Caffeine Level Only)
 
 Because our feature space has discrete ordinal levels and clear domain thresholds, a Decision Tree Classifier is a interpretable choice. To directly answer our research question, we first train a decision tree using **only** caffeine level while dropping all other features, tuning the tree depth by 3-fold cross-validation.
 
 ```{python}
-#| label: caffeine-model-score
+#| label: tbl-caffeine-model-score
+#| tbl-cap: Accuracy score for decision tree classifier (caffeine level only)
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"])
 ```
 
-While using caffeine level improves validation accuracy over the dummy baseline, the overall predictive performance remains weak. Caffeine level alone is insufficient to reliably distinguish between tea categories.
+While using caffeine level to predict tea category improves validation accuracy over the dummy baseline, the overall predictive performance remains weak (@tbl-caffeine-model-score). Caffeine level alone is insufficient to reliably distinguish between tea categories.
 
 ## Full Mode: Decision Tree (All Features)
 
 ```{python}
-#| label: full-model-score
+#| label: tbl-full-model-score
+#| tbl-cap: Accuracy score for decision tree classifier (multiple features)
+
 df = pd.read_csv("./results/tables/model_result.csv", index_col=0)
 df.loc[["Full Decision Tree"]].drop(columns=["Test Score"])
 ```
 
-Comparing validation results across all three models shows a great jump in validation accuracy once body and oxidation level are included. Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.
+Comparing validation results across all three models shows an increase in validation accuracy after tea body and oxidation level are included (@tbl-full-model-score). Having selected the **Full Decision Tree** as our best-performing model based on cross-validation, we evaluate it once on the held-out test set to obtain an unbiased estimate.
 
 # Results
 
-We compared three models to evaluate how well they predict tea category. Table 1 shows their mean cross-validation accuracy on the training data. The test accuracy is also reported for the selected full decision tree.
+We compared three models to evaluate how well they predict tea category. @tbl-accuracy shows their mean cross-validation accuracy on the training data. The test accuracy is also reported for the selected full decision tree.
 
 ```{python}
 #| label: tbl-accuracy
-#| tbl-cap: Classification accuracy of the three models.
+#| tbl-cap: Accuracy scores for candidate classifier models
 pd.read_csv("./results/tables/model_result.csv", index_col=0)
 ```
 
 ## Validation Accuracy Comparison
 
-Figure 2 compares the mean cross-validation accuracy of the three models.
+@fig-mean-accuracy compares the mean cross-validation accuracy of the three models.
 
-![Mean three-fold cross-validation accuracy of the three classification models on the training data.](../results/figures/validation_accuracy_chart.png){width=400px}
+![Mean three-fold cross-validation accuracy of the three classification models on the training data.](../results/figures/validation_accuracy_chart.png){#fig-mean-accuracy width=400px}
 
-In Figure 2, the caffeine only decision tree has a mean validation accuracy of 40.7%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding body and oxidation level can improve prediction accuracy.
+In @fig-mean-accuracy, the caffeine only decision tree has a mean validation accuracy of 40.7%, while the full decision tree is 88.0%. This suggests that caffeine level alone is not sufficient to predict tea category. Adding tea body and oxidation level improves prediction accuracy.
 
 ## Analysis of Misclassification
 
@@ -131,7 +135,7 @@ In Figure 2, the caffeine only decision tree has a mean validation accuracy of 4
 pd.read_csv("./results/tables/confusion_matrix.csv", index_col=0)
 ```
 
-Here we can see that the caffeine model usually guess "Oolong", indicating a severe underfitting situation.
+@tbl-caffeine-confusion-matrix shows that the caffeine-only model overpredicts the "Oolong" category, indicitive of underfitting.
 
 ```{python}
 #| label: tbl-full-confusion-matrix
@@ -139,20 +143,20 @@ Here we can see that the caffeine model usually guess "Oolong", indicating a sev
 pd.read_csv("./results/tables/full_confusion_matrix.csv", index_col=0)
 ```
 
-The all features model show a better performance on tea category classification. However, with current limited features, the tea category Scented is hard to classify. We may introduce the primary flavor as a feature in further analysis.
+The model with all features included shows a better performance on tea category classification (@tbl-full-confusion-matrix). However, with current limited features, the tea category "Scented" is not identified well. Introducing primary flavor as a feature could benefit further analyses.
 
 ## Caffeine Levels Across Tea Categories
 
-Figure 3 shows the caffeine levels across tea categories in the training data.
+@fig-caffeine_level_distribution shows the caffeine levels across tea categories in the training data.
 
-![The distribution of caffeine levels of each tea category.](../results/figures/caffeine_level_distribution_chart.png){width=400px}
+![The distribution of caffeine levels of each tea category.](../results/figures/caffeine_level_distribution_chart.png){#fig-caffeine_level_distribution width=400px}
 
-Figure 3 shows that different tea types can have similar caffeine levels. For example, green tea and scented tea both have low and moderate levels. Black tea and pu'er tea both have moderate and high levels. This shows why it is hard to predict tea type using only caffeine level.
+@fig-caffeine_level_distribution shows that different tea types can have similar caffeine levels. For example, green tea and scented tea both have low and moderate levels. Black tea and pu'er tea both have moderate and high levels. This demonstrates the difficulties in predicting tea category using only caffeine level.
 
 
 # Discussion
 
-The 3-level caffeine category did not distinguish tea category well. From Table 3 it is clear that there is difficultly differentiating any tea from the oolong category based on caffeine level alone. Adding information about tea body and oxidation level improved the ability to accurately identify a tea category. 
+The 3-level caffeine category did not distinguish tea category well. From @tbl-caffeine-confusion-matrix it is clear that there is difficultly differentiating any tea from the oolong category based on caffeine level alone. Adding information about tea body and oxidation level improved the ability to accurately identify a tea category. 
 
 For individuals looking to limit their caffeine intake, using tea categories alone may not be a precise proxy for caffeine content. Beyond variation in caffeine levels within a category, method of tea preparation also impacts available caffeine content ([Oliveira, 2012](https://doi.org/10.1590/S0101-20612012005000009)). Tea drinkers may want to assess more characteristics of a tea when selecting a variety than simply the tea category or caffeine level. The oxidation level plays a large role in the flavour of a tea which may influence preferences in taste aside from caffeine content ([Chen et al., 2021](https://doi.org/10.1016/j.foodres.2021.110613)). For example, green teas have low oxidation levels because they are heat treated after harvest to kill the enzymes that complete the process while white and black teas have higher oxidation levels because they are allowed to dry naturally. 
 

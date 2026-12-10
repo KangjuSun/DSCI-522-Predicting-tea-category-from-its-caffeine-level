@@ -96,6 +96,12 @@ docker compose run --rm analysis-env uv run quarto render
 The report shows the figures and tables in `results/` and computes nothing itself, so run step 3 first. It is written to `analysis/tea-category-predictor.html` and `analysis/tea-category-predictor.pdf`, replacing the versions in this repository.
 
 
+## Running Tests
+
+```bash
+docker compose run --rm analysis-env uv run python -m pytest
+```
+
 ## Contributing
 Please see [CONTRIBUTING.md](CONTRIBUTING.md) if you are interested in changing any part of this repository (e.g., update the analysis, the published report, or add a package).
 
